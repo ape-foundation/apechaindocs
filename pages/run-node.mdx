@@ -6,18 +6,28 @@ Apechain RPC (Remote Procedure Call) is a JSON-RPC interface that allows develop
 
 ## Running a replica node for ApeChain Mainnet
 
-Please check out the [latest (v3.9.9) Replica Guide](https://constellationlabs.notion.site/External-ApeChain-3-9-9-Replica-Guide-3898fe88043e8053872ffbefe8356033) for an example of how to spin up a node locally. Simply run `docker-compose up -d` to bring a replica node up locally, then run `docker-compose logs -f` to follow the logs.
+Please check out the [latest (v3.12.4) Replica Guide](https://constellationlabs.notion.site/External-ApeChain-Mainnet-3-12-4-Replica-Guide-42e8fe88043e809390c8e689e139b0b2) for an example of how to spin up a node locally. Simply run `docker-compose up -d` to bring a replica node up locally, then run `docker-compose logs -f` to follow the logs.
 
 The `nodeConfig.json` file is prepopulated with apechain parameters and should not need modification. The current setup uses a public rpc url for the Arbitrum One rpc and stores node data in a docker volume.
 
 You need to modify `docker-compose.yml` to replace the public Arbitrum One RPC URL with your own, or you will be rate limited.
 
 
+<Callout type="warning">
+**Required upgrade at block 56535992.** ApeChain changes its rules at block 56535992, and every node must run the v3.12.4 image before it builds that block. A node on an older image keeps running but builds different blocks from 56535992 on, and logs `BlockHash from feed doesn't match locally computed hash. Check feed source.` for every block.
+
+v3.12.4 also changes the config format. If you keep your own `nodeConfig.json` from v3.9.9, rename `node.data-availability` to `node.da.anytrust`, remove `sequencer-inbox-address` and `parent-chain-node-url` from that section, and remove `node.batch-poster.max-size`. Or use the files from the new guide's bundle instead.
+
+If your node already passed block 56535991 on an older image, follow the repair steps in the [v3.12.4 Replica Guide](https://constellationlabs.notion.site/External-ApeChain-Mainnet-3-12-4-Replica-Guide-42e8fe88043e809390c8e689e139b0b2) (resync, or roll back with `--init.reorg-to-block-batch=56535991`).
+
+To check your node, run `cast block 56535991 -f hash --rpc-url http://localhost:8545`. It must print `0xf6c0907d539f454e2758417f2a5a5babd34c13ca5614a401b367cd4e7e0f143a`.
+</Callout>
+
 <Callout>Syncing can take up to a few hours.</Callout>
 
 ### Docker Images
 
-`public.ecr.aws/i6b2w2n6/nitro-node:apechain-3.9.9`
+`public.ecr.aws/i6b2w2n6/nitro-node:apechain-v3.12.4-85c28aa`
 
 ### RPC Endpoints
 
@@ -52,7 +62,23 @@ tar --zstd -xf nitro-apechain-2026-Jul-30.tar.zst
 
 ## Running a replica node for Blue
 
-Replica node files for the Blue testnet are **coming soon**. In the meantime, you can use the public endpoints:
+Download the bundle below for an out-of-the-box Blue replica node. It uses the same image and config format as mainnet v3.12.4.
+
+[replica-guide-apechain-blue.zip](/replica/replica-guide-apechain-blue.zip)
+
+Unzip it and run `docker-compose up -d` from the bundle's folder, then `docker-compose logs -f` to follow the logs.
+
+Blue settles to **Arbitrum Sepolia** (chain ID `421614`). Replace the public Arbitrum Sepolia RPC URL in `docker-compose.yml` with your own private URL, or you will be rate limited. The `nodeConfig.json` is prepopulated with Blue parameters and should not need modification. It names the chain `apechain-tnet`, Blue's internal chain name; keep it as is.
+
+The chain parameters come from the rollup files on the [Blue Hub](https://apechain-tnet.hub.caldera.xyz/). The hub's `nodeConfig.json` uses the older v3.9.9 config format, so use the bundle's file with the v3.12.4 image.
+
+### Docker Image
+
+`public.ecr.aws/i6b2w2n6/nitro-node:apechain-v3.12.4-85c28aa`
+
+<Callout>Syncing can take up to a few hours.</Callout>
+
+### RPC Endpoints
 
 HTTP endpoint: `https://rpcblue.apechain.com/`
 
@@ -70,7 +96,7 @@ Download the zipped repository below for an out-of-the-box example of how to spi
 
 The repo is set up to easily run Curtis testnet replica nodes. Simply run `docker-compose up` from the root of the repository to bring a replica node up locally.
 
-The Docker image for Curtis Testnet is hosted in a public docker repo: `public.ecr.aws/i6b2w2n6/nitro-node:curtis3`
+The Docker image for Curtis Testnet is hosted in a public docker repo: `public.ecr.aws/i6b2w2n6/nitro-node:curtis4`
 
 The `nodeConfig` file included in the repository is prepopulated with curtis testnet parameters. The current setup uses a public rpc url for the Arbitrum Sepolia rpc and stores node data in ad Docker volume.
 
