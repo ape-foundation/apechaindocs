@@ -18,7 +18,9 @@ You need to modify `docker-compose.yml` to replace the public Arbitrum One RPC U
 
 v3.12.4 also changes the config format. If you keep your own `nodeConfig.json` from v3.9.9, rename `node.data-availability` to `node.da.anytrust`, remove `sequencer-inbox-address` and `parent-chain-node-url` from that section, and remove `node.batch-poster.max-size`. Or use the files from the new guide's bundle instead.
 
-If your node already passed block 56535991 on an older image, follow the repair steps in the [v3.12.4 Replica Guide](https://constellationlabs.notion.site/External-ApeChain-Mainnet-3-12-4-Replica-Guide-42e8fe88043e809390c8e689e139b0b2) (resync, or roll back with `--init.reorg-to-block-batch=56535991`).
+From block 56535992 on, the sequencer feed is signed by `0xe9bF3b7063F8Dbc226A6E1c1014Ec909f74Ed854`. A node accepts the feed only if `node.feed.input.verify.allowed-addresses` lists this address. The guide's bundle already lists it; if you keep your own `nodeConfig.json`, add it.
+
+If your node already passed block 56535991 on an older image, follow the repair steps in the [v3.12.4 Replica Guide](https://constellationlabs.notion.site/External-ApeChain-Mainnet-3-12-4-Replica-Guide-42e8fe88043e809390c8e689e139b0b2): resync, or roll back with `--init.reorg-to-block-batch=56535990`, then stop the node, remove the flag and start it again.
 
 To check your node, run `cast block 56535991 -f hash --rpc-url http://localhost:8545`. It must print `0xf6c0907d539f454e2758417f2a5a5babd34c13ca5614a401b367cd4e7e0f143a`.
 </Callout>
@@ -69,6 +71,8 @@ Download the bundle below for an out-of-the-box Blue replica node. It uses the s
 Unzip it and run `docker-compose up -d` from the bundle's folder, then `docker-compose logs -f` to follow the logs.
 
 Blue settles to **Arbitrum Sepolia** (chain ID `421614`). Replace the public Arbitrum Sepolia RPC URL in `docker-compose.yml` with your own private URL, or you will be rate limited. The `nodeConfig.json` is prepopulated with Blue parameters and should not need modification. It names the chain `apechain-tnet`, Blue's internal chain name; keep it as is.
+
+Blue's sequencer feed is signed by `0xAb4b36cA0390E6707911B5D3D1E3bfc13F6DDDb6`. The bundle's `nodeConfig.json` lists it in `node.feed.input.verify.allowed-addresses`; if you use your own config, add it there.
 
 The chain parameters come from the rollup files on the [Blue Hub](https://apechain-tnet.hub.caldera.xyz/). The hub's `nodeConfig.json` uses the older v3.9.9 config format, so use the bundle's file with the v3.12.4 image.
 
